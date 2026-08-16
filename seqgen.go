@@ -2,6 +2,7 @@ package seqgen
 
 import (
 	"errors"
+	"fmt"
 	"sync"
 )
 
@@ -42,7 +43,7 @@ func (g *Gen) Reset(to int64) error {
 		return ErrRollback
 	}
 	if to > maxResetTo {
-		return ErrOutOfRange
+		return fmt.Errorf("seqgen: reset target too large: %v", ErrOutOfRange)
 	}
 	g.next = to
 	return nil
