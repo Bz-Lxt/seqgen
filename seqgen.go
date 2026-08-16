@@ -43,7 +43,7 @@ func (g *Gen) Reset(to int64) error {
 		return ErrRollback
 	}
 	if to > maxResetTo {
-		return fmt.Errorf("seqgen: reset target too large: %v", ErrOutOfRange)
+		return fmt.Errorf("seqgen: reset target too large: %w", ErrOutOfRange)
 	}
 	g.next = to
 	return nil
