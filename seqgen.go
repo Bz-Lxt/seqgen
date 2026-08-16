@@ -5,7 +5,12 @@ import (
 	"sync"
 )
 
-var ErrRollback = errors.New("seqgen: rollback not allowed")
+var (
+	ErrRollback   = errors.New("seqgen: rollback not allowed")
+	ErrOutOfRange = errors.New("seqgen: value out of range")
+)
+
+const maxResetTo int64 = 1_000_000_000_000
 
 type Gen struct {
 	mu   sync.Mutex
@@ -35,6 +40,9 @@ func (g *Gen) Reset(to int64) error {
 	defer g.mu.Unlock()
 	if to < g.next {
 		return ErrRollback
+	}
+	if to > maxResetTo {
+		return ErrOutOfRange
 	}
 	g.next = to
 	return nil
