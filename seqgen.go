@@ -8,8 +8,9 @@ import (
 var ErrRollback = errors.New("seqgen: rollback not allowed")
 
 type Gen struct {
-	mu   sync.Mutex
-	next int64
+	mu      sync.Mutex
+	next    int64
+	scratch []int64
 }
 
 func New(start int64) *Gen {
@@ -30,12 +31,16 @@ func (g *Gen) NextN(n int) []int64 {
 	}
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	out := make([]int64, n)
+	if cap(g.scratch) < n {
+		g.scratch = make([]int64, n)
+	} else {
+		g.scratch = g.scratch[:n]
+	}
 	for i := 0; i < n; i++ {
-		out[i] = g.next
+		g.scratch[i] = g.next
 		g.next++
 	}
-	return out
+	return g.scratch
 }
 
 func (g *Gen) Peek() int64 {
