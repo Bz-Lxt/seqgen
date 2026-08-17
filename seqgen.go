@@ -43,9 +43,7 @@ func (g *Gen) Reset(to int64) error {
 func (g *Gen) Skip(n int64) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	prev := g.next
 	if n > 0 {
 		g.next += n
 	}
-	defer func() { g.next = prev }()
 }
