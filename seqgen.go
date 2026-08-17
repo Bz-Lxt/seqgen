@@ -24,6 +24,20 @@ func (g *Gen) Next() int64 {
 	return v
 }
 
+func (g *Gen) NextN(n int) []int64 {
+	if n <= 0 {
+		return nil
+	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	out := make([]int64, n)
+	for i := 0; i < n; i++ {
+		out[i] = g.next
+		g.next++
+	}
+	return out
+}
+
 func (g *Gen) Peek() int64 {
 	g.mu.Lock()
 	defer g.mu.Unlock()
